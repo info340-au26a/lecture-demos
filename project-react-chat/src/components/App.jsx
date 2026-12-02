@@ -4,6 +4,8 @@ import { Routes, Route, Outlet, Navigate, useNavigate } from 'react-router';
 
 import { HeaderBar } from './HeaderBar.jsx';
 
+import { getDatabase, ref, set as firebaseSet, push as firebasePush, onValue } from 'firebase/database';
+
 import ChatPage from './ChatPage.jsx';
 import SignInPage from './SignInPage.jsx';
 import * as Static from './StaticPages.jsx';
@@ -12,7 +14,7 @@ import INITIAL_CHAT_LOG from '../data/chat_log.json'
 import DEFAULT_USERS from '../data/users.json';
 
 function App(props) {
-  const [messageStateArray, setMessageStateArray] = useState(INITIAL_CHAT_LOG);
+  const [messageStateArray, setMessageStateArray] = useState([]);
   const [currentUser, setCurrentUser] = useState(DEFAULT_USERS[0]) //initialize;
 
   const navigateTo = useNavigate(); //navigation hook
@@ -23,6 +25,33 @@ function App(props) {
     changeUser(DEFAULT_USERS[1])
 
   }, []) //array is list of variables that will cause this to rerun if changed
+
+  useEffect(() => {
+    const db = getDatabase();
+    const allMessagesRef = ref(db, "allMessages");
+
+    onValue(allMessagesRef, (snapshot) => {
+      console.log("data changed");
+      const data = snapshot.val();
+      console.log(data);
+      
+      const keyArray = Object.keys(data);
+
+      //["",""] => [{},{}]
+      const dataArray = keyArray.map((keyString) => {
+        const transformed = data[keyString];
+        return transformed;
+      })
+      console.log(dataArray);
+
+      //put into state
+      setMessageStateArray(dataArray);
+
+
+    });
+
+  }, [])
+
 
   const changeUser = (userObj) => {
     console.log("changing user to", userObj.userName);
@@ -42,7 +71,13 @@ function App(props) {
       "channel": channel
     }
     const newMessageArray = [...messageStateArray, newMessageObj];
-    setMessageStateArray(newMessageArray); //update state & rerender
+    //setMessageStateArray(newMessageArray); //update state & rerender
+    
+    //put it inside the database
+    const db = getDatabase();
+    const testRef = ref(db, "allMessages");
+    //firebaseSet(testRef, newMessageObj);
+    firebasePush(testRef, newMessageObj);
   }
 
   return (
