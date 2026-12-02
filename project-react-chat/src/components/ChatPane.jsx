@@ -1,42 +1,41 @@
-import React, {useState} from 'react';
-import { ComposeForm } from './ComposeForm.jsx';
-
+import React, { useState } from 'react';
 import { useParams } from 'react-router';
 
+import { ComposeForm } from './ComposeForm.jsx';
+
 export function ChatPane(props) {
+  const { messageArray, addMessageFunction, currentUser} = props;
 
-  const paramsResult = useParams();
-  const currentChannel = paramsResult.channelName;
-  console.log(paramsResult);
+  //from url parameters
+  const paramsObj = useParams();
+  const currentChannel = paramsObj.chanName || "general" //default
 
-  //const currentChannel = "general" //hard code for the moment
-  const { messageArray, addMessageFunction, currentUser } = props;
+  /** RENDERING: what do we look like **/
 
-  //RENDERING: what do we look like
-
-  //* Data Processing *//
+  //data processes
   const messagesToShow = messageArray
     .filter((messageObj) => {
       return messageObj.channel === currentChannel; //keep
     })
     .sort((m1, m2) => m2.timestamp - m1.timestamp); //reverse chron order
 
-  //* displaying display - what does it look like *//
-  //DOM content [<MessageItem/>, <MessageItem/>]
-  const messageItemArray = messagesToShow.map((messageObj) => {
-    const elem = <MessageItem messageData={messageObj} key={messageObj.timestamp} />
-    return elem; //put it in the new array!
+  //content to display
+  const messageElemArray = messagesToShow.map((messageObj) => {
+    const messageElem = (
+      <MessageItem messageData={messageObj} key={messageObj.timestamp} />
+    );
+    return messageElem; //put it in the new array!
   });
 
   return (
     <> {/* fake div */}
       <div className="scrollable-pane pt-2 my-2">
           {/* conditional rendering */}
-          { messageArray.length === 0 && 
+          { messagesToShow.length === 0 && 
             <p>No messages found</p>
           }
 
-          {messageItemArray}
+          {messageElemArray}
         </div>
 
         <ComposeForm 
@@ -48,12 +47,11 @@ export function ChatPane(props) {
 }
 
 function MessageItem(props) {
-  const { userName, userImg, text } = props.messageData;
-
-  const [isLiked, setIsLiked] = useState(false);
+  const messageData = props.messageData;
+  const {userName, userImg, text, isLiked} = messageData;
 
   const handleClick = function(event) {
-    setIsLiked(!isLiked);
+    console.log("you like me! you really like me!")
   }
 
 

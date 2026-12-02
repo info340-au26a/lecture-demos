@@ -3,7 +3,6 @@ import React from 'react';
 import Dropdown from 'react-bootstrap/Dropdown';
 
 import DEFAULT_USERS from '../data/users.json';
-import { DropdownItem } from 'react-bootstrap';
 
 export default function SignInPage(props) {
   const { currentUser, changeUserFunction} = props;
@@ -17,14 +16,16 @@ export default function SignInPage(props) {
 
   //convenience
   const userButtons = DEFAULT_USERS.map((userObj) => {
-    let classListString = "btn user-icon"
-
+    if(userObj.userId === currentUser.userId){
+      return null; //don't include!
+    }
     return (
-      <DropdownItem className={classListString} key={userObj.userName} 
+      <Dropdown.Item className="user-icon" key={userObj.userName} 
         name={userObj.userId} onClick={handleClick}
       >
         <img src={userObj.userImg} alt={userObj.userName + " avatar"} />
-      </DropdownItem>
+        {userObj.userName}
+      </Dropdown.Item>
     )
   })
 
@@ -32,19 +33,14 @@ export default function SignInPage(props) {
     <div className="card bg-light">
       <div className="container card-body">
         <p className="lead">Pick a user:</p>
-
         <Dropdown>
-          <Dropdown.Toggle variant="light" id="dropdown-basic">
+          <Dropdown.Toggle variant="light">
             <img src={currentUser.userImg} alt={currentUser.userName + " avatar"} />
           </Dropdown.Toggle>
-
           <Dropdown.Menu>
             {userButtons}
           </Dropdown.Menu>
         </Dropdown>
-
-        <div>
-        </div>
       </div>
     </div>
   )
