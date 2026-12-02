@@ -1,18 +1,20 @@
 import React from 'react';
 
+import { Link } from 'react-router';
+
 export function ChannelList(props) {
-  const { channelNames } = props;
+  const {channelNames} = props;
 
   //render the links
   const liArray = channelNames.map((channelNameString) => {
     return (
       <div key={channelNameString}>
-        <a className="px-2"
+        <Link className="px-2"
           name={channelNameString}
-          href={"/chat/"+channelNameString}
+          to={"/chat/"+channelNameString}
         >
-          {channelNameString}
-        </a>
+            {channelNameString}
+        </Link>
       </div>
     );
   })

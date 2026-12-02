@@ -3,19 +3,16 @@ import React from 'react';
 import { ChannelList } from './ChannelList.jsx';
 import { ChatPane } from './ChatPane.jsx';
 
+const CHANNEL_NAMES = ["general", "social", "channel-4", "random", "birds"];
+
+
 export default function ChatPage(props) {
   const {currentUser, messageArray, addMessageFunction} = props;
- 
-  const channelNames = ["general", "social", "birds", "channel-4", "random"];
-
-  if(currentUser == null) {
-    return <p>You can't be here!</p>
-  }
 
   return (
     <div className="row flex-grow-1">
       <div className="col-3">
-        <ChannelList channelNames={channelNames} />
+        <ChannelList channelNames={CHANNEL_NAMES} />
       </div>
       <div className="col d-flex flex-column">
         <ChatPane
