@@ -3,7 +3,7 @@ import React from 'react';
 import { ChannelList } from './ChannelList.jsx';
 import { ChatPane } from './ChatPane.jsx';
 
-const CHANNEL_NAMES = ["general", "social", "channel-4", "random", "birds"];
+const CHANNEL_NAMES = ["general", "social", "random", "birds", "dank-memes"];
 
 
 export default function ChatPage(props) {

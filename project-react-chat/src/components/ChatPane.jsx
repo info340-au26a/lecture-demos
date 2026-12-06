@@ -1,18 +1,21 @@
-import React, { useState } from 'react';
+import React, {useState} from 'react';
 import { useParams } from 'react-router';
+import { getDatabase, ref, set as firebaseSet } from 'firebase/database'
 
 import { ComposeForm } from './ComposeForm.jsx';
 
 export function ChatPane(props) {
-  const { messageArray, addMessageFunction, currentUser} = props;
+  const { messageArray, addMessageFunction, currentUser } = props;
 
   //from url parameters
   const paramsObj = useParams();
-  const currentChannel = paramsObj.chanName || "general" //default
+  const currentChannel = paramsObj.channelName || "general" //default
+  console.log(currentChannel)
+  console.log(messageArray);
 
   /** RENDERING: what do we look like **/
 
-  //data processes
+  //data processing
   const messagesToShow = messageArray
     .filter((messageObj) => {
       return messageObj.channel === currentChannel; //keep
@@ -32,7 +35,7 @@ export function ChatPane(props) {
       <div className="scrollable-pane pt-2 my-2">
           {/* conditional rendering */}
           { messagesToShow.length === 0 && 
-            <p>No messages found</p>
+            <p>No messages found on this channel</p>
           }
 
           {messageElemArray}
@@ -50,10 +53,11 @@ function MessageItem(props) {
   const messageData = props.messageData;
   const {userName, userImg, text, isLiked} = messageData;
 
-  const handleClick = function(event) {
-    console.log("you like me! you really like me!")
+  const handleClick = (event) => {
+    const db = getDatabase();
+    const messageLikedRef = ref(db, "allMessages/"+props.messageObj.firebaseKey+"/isLiked"); //global liking
+    firebaseSet(messageLikedRef, !isLiked);
   }
-
 
   //decide what it looks like
   let buttonColor = "grey";

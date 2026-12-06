@@ -1,63 +1,60 @@
 import React, {useEffect, useState} from 'react';
 
 import { Routes, Route, Outlet, Navigate, useNavigate } from 'react-router';
+import { getDatabase, ref, push as firebasePush, onValue } from 'firebase/database'
 
 import { HeaderBar } from './HeaderBar.jsx';
-
-import { getDatabase, ref, set as firebaseSet, push as firebasePush, onValue } from 'firebase/database';
-
 import ChatPage from './ChatPage.jsx';
 import SignInPage from './SignInPage.jsx';
+import ProfilePage from './ProfilePage.jsx';
 import * as Static from './StaticPages.jsx';
 
-import INITIAL_CHAT_LOG from '../data/chat_log.json'
 import DEFAULT_USERS from '../data/users.json';
 
 function App(props) {
   const [messageStateArray, setMessageStateArray] = useState([]);
-  const [currentUser, setCurrentUser] = useState(DEFAULT_USERS[0]) //initialize;
+  const [currentUser, setCurrentUser] = useState(DEFAULT_USERS[0]) //initially null;
 
   const navigateTo = useNavigate(); //navigation hook
 
-  //effect to run when the component first loads!
+
+  //effect to run when the component first loads
   useEffect(() => {
     //log in a default user
-    changeUser(DEFAULT_USERS[1])
-
+    //changeUser(DEFAULT_USERS[1])
   }, []) //array is list of variables that will cause this to rerun if changed
 
+  //effect to run when the component first loads
   useEffect(() => {
+
+    //hook up a listener to Firebase
     const db = getDatabase();
     const allMessagesRef = ref(db, "allMessages");
 
+    //fetch message data from firebase
     onValue(allMessagesRef, (snapshot) => {
-      console.log("data changed");
-      const data = snapshot.val();
-      console.log(data);
+      const allMessagesObj = snapshot.val();
+      if(allMessagesObj === null){
+        setMessageStateArray([]); //no content
+        return; //break;
+      }
       
-      const keyArray = Object.keys(data);
-
-      //["",""] => [{},{}]
-      const dataArray = keyArray.map((keyString) => {
-        const transformed = data[keyString];
-        return transformed;
+      const keyArray = Object.keys(allMessagesObj);
+      const allMessagesArray = keyArray.map((keyString) => {
+        const messageObj = allMessagesObj[keyString];
+        messageObj.firebaseKey = keyString;
+        return messageObj;        
       })
-      console.log(dataArray);
-
-      //put into state
-      setMessageStateArray(dataArray);
-
-
+      setMessageStateArray(allMessagesArray); //update state & rerender
     });
 
-  }, [])
-
+  }, []) //array is list of variables that will cause this to rerun if changed
 
   const changeUser = (userObj) => {
-    console.log("changing user to", userObj.userName);
+    console.log("logging in as", userObj.userName);
     setCurrentUser(userObj);
     if(userObj.userId !== null){
-      navigateTo('/chat/'); //go to chat after login
+      navigateTo('/chat'); //go to chat after login
     }
   }
 
@@ -70,14 +67,10 @@ function App(props) {
       "timestamp": Date.now(),
       "channel": channel
     }
-    const newMessageArray = [...messageStateArray, newMessageObj];
-    //setMessageStateArray(newMessageArray); //update state & rerender
-    
-    //put it inside the database
+
     const db = getDatabase();
-    const testRef = ref(db, "allMessages");
-    //firebaseSet(testRef, newMessageObj);
-    firebasePush(testRef, newMessageObj);
+    const allMMessagesRef = ref(db, "allMessages");
+    firebasePush(allMMessagesRef, newMessageObj);
   }
 
   return (
@@ -86,20 +79,21 @@ function App(props) {
 
       <Routes>
         <Route index element={ <Static.WelcomePage /> }/>
-        <Route path="/about" element={ <Static.AboutPage /> } />
+        <Route path="about" element={ <Static.AboutPage /> } />
+        <Route path="signin" element={ 
+          <SignInPage currentUser={currentUser} changeUserFunction={changeUser} />
+        } />
 
         <Route element={<ProtectedPage currentUser={currentUser} />} >
-          <Route path="chat/:chanName?" element={
+          <Route path="chat/:channelName?" element={
             <ChatPage 
               currentUser={currentUser} 
               messageArray={messageStateArray}
               addMessageFunction={addMessage}
               />
           } />
+          <Route path="profile" element={<ProfilePage currentUser={currentUser} />}/>
         </Route>
-        <Route path="/signin" element={ 
-          <SignInPage currentUser={currentUser} changeUserFunction={changeUser} />} 
-        />
         <Route path="*" element={<Static.ErrorPage />} />
       </Routes>
     </div>
@@ -107,11 +101,10 @@ function App(props) {
 }
 
 function ProtectedPage(props) {
-  const {currentUser} = props;
-
   //...determine if user is logged in
-  if(currentUser.userId === null) { //not undefined
-    return <Navigate to="/signin"/>
+  if(props.currentUser.userId === null) { //not undefined
+    return <p>Sign in to view.</p>
+    // return <Navigate to="/signin"/>
   }
   else { //otherwise, show the child route content
     return <Outlet />

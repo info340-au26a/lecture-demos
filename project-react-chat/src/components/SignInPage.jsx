@@ -4,8 +4,10 @@ import Dropdown from 'react-bootstrap/Dropdown';
 
 import DEFAULT_USERS from '../data/users.json';
 
+
 export default function SignInPage(props) {
-  const { currentUser, changeUserFunction} = props;
+
+  const { currentUser, changeUserFunction } = props;
 
   const handleClick = (event) => {
     const whichUser = event.currentTarget.name //access button, not image
@@ -32,6 +34,7 @@ export default function SignInPage(props) {
   return (
     <div className="card bg-light">
       <div className="container card-body">
+
         <p className="lead">Pick a user:</p>
         <Dropdown>
           <Dropdown.Toggle variant="light">
