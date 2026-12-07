@@ -1,10 +1,18 @@
 import React, { useState } from 'react';
 
+import { getApp } from 'firebase/app';
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage'; 
+import { updateProfile } from 'firebase/auth';
+
+
 export default function ProfilePage(props) {
   const { currentUser } = props;
 
   const [imageFile, setImageFile] = useState(undefined)
   const [imageUrl, setImageUrl] = useState(currentUser.userImg) //initial URL
+
+  console.log(imageUrl);
+
 
   //image uploading!
   const handleChange = (event) => {
@@ -15,8 +23,19 @@ export default function ProfilePage(props) {
     }
   }
 
-  const handleImageUpload = (event) => {
+  const handleImageUpload = async (event) => {
     console.log("Uploading", imageFile);
+
+    const storage = getStorage(getApp(), "gs://info340-media.firebasestorage.app");
+    const imageRef = storageRef(storage, "lecture-demo/"+currentUser.uid+".png");
+    uploadBytes(imageRef, imageFile);
+    const publicUrl = await getDownloadURL(imageRef);
+    console.log(publicUrl);
+
+    //firebaseSet(userRef, publicUrl);
+
+
+
 
   }
 

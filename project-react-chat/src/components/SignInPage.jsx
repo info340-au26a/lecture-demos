@@ -2,12 +2,31 @@ import React from 'react';
 
 import Dropdown from 'react-bootstrap/Dropdown';
 
+import { getAuth, EmailAuthProvider, GoogleAuthProvider } from 'firebase/auth';
+
+import StyledFirebaseAuth from 'react-firebaseui/dist/StyledFirebaseAuth';
+
 import DEFAULT_USERS from '../data/users.json';
 
 
 export default function SignInPage(props) {
 
   const { currentUser, changeUserFunction } = props;
+
+  const authConfig = {
+    signInOptions: [ //array of sign in options supported
+      { provider: EmailAuthProvider.PROVIDER_ID, requiredDisplayName: true },
+      GoogleAuthProvider.PROVIDER_ID,
+    ],
+    signInFlow: 'popup', //don't redirect to authenticate
+    credentialHelper: 'none', //don't show the email account chooser
+    callbacks: { //"lifecycle" callbacks
+      signInSuccessWithAuthResult: () => {
+        return false; //don't redirect after authentication
+      }
+    }
+  }
+
 
   const handleClick = (event) => {
     const whichUser = event.currentTarget.name //access button, not image
@@ -35,7 +54,9 @@ export default function SignInPage(props) {
     <div className="card bg-light">
       <div className="container card-body">
 
-        <p className="lead">Pick a user:</p>
+      <StyledFirebaseAuth.default firebaseAuth={getAuth()} uiConfig={authConfig} />
+
+        {/* <p className="lead">Pick a user:</p>
         <Dropdown>
           <Dropdown.Toggle variant="light">
             <img src={currentUser.userImg} alt={currentUser.userName + " avatar"} />
@@ -43,7 +64,7 @@ export default function SignInPage(props) {
           <Dropdown.Menu>
             {userButtons}
           </Dropdown.Menu>
-        </Dropdown>
+        </Dropdown> */}
       </div>
     </div>
   )
